@@ -1,4 +1,7 @@
 class person:
+    role = "person"
+    permissions = set()
+
     def __init__ (self,name, email, password):
         self.name = name
         self.email = email
@@ -6,6 +9,9 @@ class person:
 
     def check_password (self, password):
         return password == self.password
+
+    def can(self, action):
+        return action in self.permissions
 
     def __str__(self):
         return f"{self.name} ({self.email})"

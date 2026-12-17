@@ -34,6 +34,7 @@ class hospital_service:
             return nurse(row["name"], row["email"], row["password"], row["department"], row["ward"], row["id"])
         if row["role"] == "receptionist":
             return receptionist(row["name"], row["email"], row["password"], row["department"])
+        return None
 
     def login(self, email, password):
         row = self.db.fetch_one("SELECT * FROM people WHERE email = ?", (email,))
@@ -45,7 +46,7 @@ class hospital_service:
     def check(self, user, action):
         if not user.can(action):
             raise PermissionError(f"A {user.role} is not allowed to {action.replace('_', ' ')}")
-        
+
     def check_patient_access(self, user, the_patient, staff_action):
         own = user.role == "patient" and user.id == the_patient.id
         if not (user.can(staff_action) or own):
@@ -58,9 +59,9 @@ class hospital_service:
         return self.save_person(patient(name, email, password, birthday))
 
     def book_appointment(self, user, the_patient, date, the_doctor, time, reason):
-        self.check(user, "book_appointments")                                   
-        a = appointment(the_patient, date, the_doctor, time, reason)          
-        a.id = self.db.run(                           
+        self.check(user, "book_appointments")
+        a = appointment(the_patient, date, the_doctor, time, reason)
+        a.id = self.db.run(
             "INSERT INTO appointments (patient_id, doctor_id, date, time, reason) VALUES (?, ?, ?, ?, ?)",
             (the_patient.id, the_doctor.id, date, time, reason))
         return a
@@ -74,16 +75,16 @@ class hospital_service:
         return n
 
     def create_bill(self, user, the_patient, date, description, amount):
-        self.check(user, "manage_bills")                
-        b = bill(the_patient, date, description, amount)  
-        b.id = self.db.run(                                
+        self.check(user, "manage_bills")
+        b = bill(the_patient, date, description, amount)
+        b.id = self.db.run(
             "INSERT INTO bills (patient_id, date, description, amount, paid) VALUES (?, ?, ?, ?, 0)",
             (the_patient.id, date, description, amount))
-        return b   
+        return b
 
     def pay_bill(self, user, bill_id):
         self.check(user, "manage_bills")
-        self.db.run("UPDATE bills SET paid = 1 WHERE id = ?", (bill_id,))   
+        self.db.run("UPDATE bills SET paid = 1 WHERE id = ?", (bill_id,))
 
     def get_person(self, person_id):
         row = self.db.fetch_one("SELECT * FROM people WHERE id = ?", (person_id,))
@@ -95,7 +96,7 @@ class hospital_service:
 
     def get_doctors(self):
         rows = self.db.fetch_all("SELECT * FROM people WHERE role = 'doctor' ORDER BY name")
-        return [self.make_person(r) for r in rows]   
+        return [self.make_person(r) for r in rows]
 
     def get_appointments(self, user, the_patient):
         if not user.can("view_records"):
@@ -110,17 +111,17 @@ class hospital_service:
         rows = self.db.fetch_all(
             "SELECT * FROM notes WHERE patient_id = ? ORDER BY date", (the_patient.id,))
         return [note(the_patient, r["date"], self.get_person(r["author_id"]), r["text"], r["id"])
-                for r in rows]  
+                for r in rows]
 
     def get_bills(self, user, the_patient):
         self.check_patient_access(user, the_patient, "manage_bills")
         rows = self.db.fetch_all(
             "SELECT * FROM bills WHERE patient_id = ? ORDER BY date", (the_patient.id,))
         return [bill(the_patient, r["date"], r["description"], r["amount"], bool(r["paid"]), r["id"])
-                for r in rows]  
+                for r in rows]
 
     def add_demo_staff(self):
         self.save_person(doctor("May May", "may@h.de", "123", "Surgery", "Neurosurgeon"))
         self.save_person(nurse("Tom Becker", "tom@h.de", "123", "Cardiology", "C2"))
         self.save_person(receptionist("Lena Hoffmann", "lena@h.de", "123", "Front desk"))
-        self.save_person(patient("Bob John", "bob@mail.de", "123", "1990-04-12"))      
+        self.save_person(patient("Bob John", "bob@mail.de", "123", "1990-04-12"))

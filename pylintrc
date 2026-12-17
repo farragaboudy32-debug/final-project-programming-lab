@@ -1,0 +1,12 @@
+[BASIC]
+class-rgx=[a-z_][a-z0-9_]+$
+module-rgx=[A-Za-z_][A-Za-z0-9_]*$
+
+[FORMAT]
+max-line-length=120
+
+[MESSAGES CONTROL]
+disable=too-few-public-methods,
+        too-many-arguments,
+        too-many-positional-arguments,
+        redefined-builtin

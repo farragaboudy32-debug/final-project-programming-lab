@@ -15,7 +15,7 @@ class appointment(records):
         self.time = time
         self.reason = reason
 
-    def summary(self): 
+    def summary(self):
         return f"Appointment: {self.patient.name} with {self.doctor.name} on {self.date} at {self.time} ({self.reason})"
 
 class note(records):

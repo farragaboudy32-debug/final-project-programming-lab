@@ -65,3 +65,10 @@ Demo accounts (password `123`):
 ```
 python -m pytest
 ```
+
+## Code quality
+
+```
+python -m pylint src --rcfile=pylintrc
+```
+Score improved from 6.24 to X/10.

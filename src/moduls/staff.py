@@ -27,5 +27,3 @@ class nurse (staff):
 class receptionist (staff):
     role = "receptionist"
     permissions = staff.permissions | {"register_patients", "book_appointments", "manage_bills"}
-
-    pass

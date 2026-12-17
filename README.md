@@ -71,4 +71,4 @@ python -m pytest
 ```
 python -m pylint src --rcfile=pylintrc
 ```
-Score improved from 6.24 to X/10.
+Score improved from 6.24 to 8.27/10.
